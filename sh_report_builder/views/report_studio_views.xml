@@ -22,7 +22,7 @@
     </record>
     <record id="sh_report_builder_designs_list" model="ir.ui.view">
         <field name="name">report.builder.list.studio</field><field name="model">report.builder</field><field name="inherit_id" ref="sh_report_builder_view_list"/>
-        <field name="arch" type="xml"><xpath expr="//list" position="attributes"><attribute name="create">true</attribute><attribute name="js_class">sh_report_builder_list</attribute></xpath></field>
+        <field name="arch" type="xml"><xpath expr="//tree" position="attributes"><attribute name="create">true</attribute><attribute name="js_class">sh_report_builder_list</attribute></xpath></field>
     </record>
     <menuitem id="menu_sh_report_builder_designs" name="Report Studio" parent="menu_sh_report_builder_root" action="sh_report_builder_studio_action" groups="base.group_system" sequence="10"/>
 </odoo>

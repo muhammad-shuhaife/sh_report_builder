@@ -83,7 +83,8 @@ class ReportOutput(models.Model):
         sample = self.env[self.model_name].browse(self.preview_record_id).exists() if self.preview_record_id else self.env[self.model_name].search([], limit=1)
         if not sample:
             raise UserError(_('Choose or create a preview record first.'))
-        sample.check_access('read')
+        sample.check_access_rights('read')
+        sample.check_access_rule('read')
         return self.action_id.report_action(sample)
 
     def action_preview_pdf(self):

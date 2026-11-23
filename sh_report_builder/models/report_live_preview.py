@@ -67,7 +67,8 @@ class ReportLivePreview(models.Model):
         """Render an in-memory draft: never save edits or sync report records."""
         self.ensure_one()
         self._check_studio_access()
-        self.check_access('read')
+        self.check_access_rights('read')
+        self.check_access_rule('read')
         if not self.exists():
             return {'pdf': '', 'error': _('Save the report before opening the live preview.')}
         # These values are never accepted as preview edits, even from a manually
@@ -92,7 +93,8 @@ class ReportLivePreview(models.Model):
             sample = model.browse(draft.preview_record_id).exists() if draft.preview_record_id else model.search([], limit=1)
             if not sample:
                 return {'pdf': '', 'error': _('Choose or create a sample record to preview this report.')}
-            sample.check_access('read')
+            sample.check_access_rights('read')
+            sample.check_access_rule('read')
             return {'pdf': draft._render_live_pdf(sample),
                     'paper': draft._live_paper_geometry(), 'filename': draft._download_filename(sample), 'error': False}
         except Exception as exc:

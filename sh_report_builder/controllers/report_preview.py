@@ -9,11 +9,13 @@ class ReportBuilderPreview(Controller):
         design = request.env['report.builder'].browse(design_id).exists()
         if not design:
             raise NotFound()
-        design.check_access('read')
+        design.check_access_rights('read')
+        design.check_access_rule('read')
         sample = request.env[design.model_name].browse(sample_id).exists()
         if not sample or not design.action_id:
             raise NotFound()
-        sample.check_access('read')
+        sample.check_access_rights('read')
+        sample.check_access_rule('read')
         pdf, _kind = request.env['ir.actions.report']._render_qweb_pdf(design.action_id, sample.ids)
         return request.make_response(pdf, headers=[
             ('Content-Type', 'application/pdf'),

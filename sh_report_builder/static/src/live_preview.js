@@ -82,7 +82,8 @@ export class ReportLivePreviewField extends Component {
         this.state.error = "";
         this.state.status = "Rendering PDF with your current settings…";
         try {
-            const changes = await record.getChanges();
+            await record.model._askChanges();
+            const changes = record._getChanges();
             if (this.destroyed || requestId !== this.requestId) return;
             const result = await this.orm.call("report.builder", "preview_unsaved", [[record.resId], changes], { context: record.context });
             if (this.destroyed || requestId !== this.requestId) return;
@@ -99,7 +100,7 @@ export class ReportLivePreviewField extends Component {
                         const timeout = setTimeout(done, 5000);
                         viewerApp.eventBus.on("documentinit", done);
                     });
-                    await viewerApp.open({ data: bytes });
+                    await viewerApp.open(bytes);
                     await ready;
                     if (this.destroyed || requestId !== this.requestId) return;
                     viewerApp.pdfSidebar?.close();
