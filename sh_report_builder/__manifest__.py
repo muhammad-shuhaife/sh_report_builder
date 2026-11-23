@@ -14,10 +14,10 @@
                 '* Settings-administrator access; no external rendering service or activation '
                 'key.\n'
                 '\n'
-                'Requires Odoo 18, a working PDF engine, Pillow and ReportLab.\n'
+                'Requires Odoo 19, a working PDF engine, Pillow and ReportLab.\n'
                 'The Website application is not required. Business applications are optional;\n'
                 'only models installed in the database appear as report template choices.\n',
- 'version': '18.0.1.0.0',
+ 'version': '19.0.1.0.0',
  'category': 'Productivity',
  'author': 'Shuhaife Binhamza',
  'depends': ['base', 'web'],

@@ -82,8 +82,7 @@ export class ReportLivePreviewField extends Component {
         this.state.error = "";
         this.state.status = "Rendering PDF with your current settings…";
         try {
-            await record.model._askChanges();
-            const changes = record._getChanges();
+            const changes = await record.getChanges();
             if (this.destroyed || requestId !== this.requestId) return;
             const result = await this.orm.call("report.builder", "preview_unsaved", [[record.resId], changes], { context: record.context });
             if (this.destroyed || requestId !== this.requestId) return;
