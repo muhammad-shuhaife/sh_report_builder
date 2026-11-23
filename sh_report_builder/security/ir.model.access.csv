@@ -1,0 +1,5 @@
+id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
+access_sh_report_builder_admin,report.builder admin,model_report_builder,base.group_system,1,1,1,1
+access_sh_report_builder_block_admin,report.builder.block admin,model_report_builder_block,base.group_system,1,1,1,1
+access_sh_report_builder_item_admin,report.builder.item admin,model_report_builder_item,base.group_system,1,1,1,1
+access_sh_report_builder_setup_admin,report.builder.setup admin,model_report_builder_setup,base.group_system,1,1,1,1

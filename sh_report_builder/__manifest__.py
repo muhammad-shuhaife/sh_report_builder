@@ -14,14 +14,14 @@
                 '* Settings-administrator access; no external rendering service or activation '
                 'key.\n'
                 '\n'
-                'Requires Odoo 20, a working PDF engine, Pillow and ReportLab.\n'
+                'Requires Odoo 18, a working PDF engine, Pillow and ReportLab.\n'
                 'The Website application is not required. Business applications are optional;\n'
                 'only models installed in the database appear as report template choices.\n',
- 'version': '20.0.1.0.2',
+ 'version': '18.0.1.0.0',
  'category': 'Productivity',
  'author': 'Shuhaife Binhamza',
  'depends': ['base', 'web'],
- 'data': ['security/ir.access.csv',
+ 'data': ['security/ir.model.access.csv',
           'views/sh_report_builder_views.xml',
           'views/report_studio_views.xml'],
  'assets': {'web.assets_backend': ['sh_report_builder/static/src/studio.js',
@@ -33,7 +33,7 @@
                                    'sh_report_builder/static/src/live_preview.js',
                                    'sh_report_builder/static/src/live_preview.xml',
                                    'sh_report_builder/static/src/live_preview.scss']},
- 'external_dependencies': {'python': ['reportlab']},
+ 'external_dependencies': {'python': ['reportlab', 'PIL']},
  'application': True,
  'installable': True,
  'web_icon': 'sh_report_builder,static/description/icon.png',

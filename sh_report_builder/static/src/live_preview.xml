@@ -6,7 +6,7 @@
             <p class="small text-muted px-3 pt-2 mb-2" aria-live="polite" t-out="this.state.status"/>
             <div t-if="this.state.error" class="alert alert-warning mx-3 small" role="alert" t-out="this.state.error"/>
             <div t-if="this.state.paper" class="small text-muted px-3 pb-2"><strong><t t-out="this.state.paper.format"/> · <t t-out="this.state.paper.orientation"/> · <t t-out="this.state.paper.width"/> × <t t-out="this.state.paper.height"/> mm</strong><br/>Margins T/R/B/L: <t t-out="this.state.paper.margin_top"/> / <t t-out="this.state.paper.margin_right"/> / <t t-out="this.state.paper.margin_bottom"/> / <t t-out="this.state.paper.margin_left"/> mm</div>
-            <iframe t-if="this.state.viewerUrl" title="Live draft report" t-ref="this.viewer" class="rb-live-preview-frame" t-on-load="this.viewerLoaded" t-att-src="this.state.viewerUrl"/>
+            <iframe t-if="this.state.viewerUrl" title="Live draft report" t-ref="viewer" class="rb-live-preview-frame" t-on-load="this.viewerLoaded" t-att-src="this.state.viewerUrl"/>
             <div t-else="" class="p-4 text-muted text-center">Your PDF appears here as you edit.</div>
             <p class="small text-muted px-3 py-2 mb-0">Rendered with the same PDF engine and paper settings as Preview PDF. Updates after a short pause. Block dialog changes appear after Save &amp; Close.</p>
         </section>

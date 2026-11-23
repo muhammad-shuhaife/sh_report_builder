@@ -1,10 +1,10 @@
 from odoo.http import Controller, request, route
-from odoo.http.stream import content_disposition
+from odoo.http import content_disposition
 from werkzeug.exceptions import NotFound
 
 
 class ReportBuilderPreview(Controller):
-    @route('/sh_report_builder/pdf/<int:design_id>/<int:sample_id>', type='http', auth='user', readonly=True)
+    @route('/sh_report_builder/pdf/<int:design_id>/<int:sample_id>', type='http', auth='user')
     def pdf_preview(self, design_id, sample_id, **kwargs):
         design = request.env['report.builder'].browse(design_id).exists()
         if not design:

@@ -1,3 +1,4 @@
+import base64
 from odoo import _, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import file_open
@@ -20,7 +21,7 @@ class ReportBodyDesign(models.Model):
             raise UserError(_('Texture opacity must be between 0 and 100 percent.'))
         font_bytes=None
         if self.body_design=='watermark':
-            with file_open('web/static/fonts/sign/NotoSans-Regular.ttf','rb') as stream:
+            with file_open('web/static/fonts/sign/NotoSans-Reg.ttf','rb') as stream:
                 font_bytes=stream.read()
         color=self._safe_color(self.body_design_color) or '#714B67'
         try:
@@ -28,7 +29,7 @@ class ReportBodyDesign(models.Model):
                               self.body_design_watermark or self.env.company.name,font_bytes)
         except ValueError as exc:
             raise UserError(_('Choose a valid texture colour and opacity.')) from exc
-        return image_data_uri(data)
+        return image_data_uri(base64.b64encode(data))
 
     def _build_css(self):
         css=super()._build_css()

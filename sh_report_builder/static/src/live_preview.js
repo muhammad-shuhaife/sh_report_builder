@@ -1,16 +1,16 @@
 /** @odoo-module **/
-import { Component, onWillUnmount, proxy, useEffect, useProps, signal } from "@odoo/owl";
+import { Component, onWillUnmount, useState, useEffect, useRef } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 
 export class ReportLivePreviewField extends Component {
     static template = "sh_report_builder.LivePreview";
-    props = useProps(standardFieldProps);
+    static props = { ...standardFieldProps };
     setup() {
         this.orm = useService("orm");
-        this.viewer = signal.ref();
-        this.state = proxy({ enabled: true, busy: false, viewerUrl: "", paper: null, error: "", status: "Waiting for PDF preview" });
+        this.viewer = useRef("viewer");
+        this.state = useState({ enabled: true, busy: false, viewerUrl: "", paper: null, error: "", status: "Waiting for PDF preview" });
         this.timer = null;
         this.requestId = 0;
         this.destroyed = false;
@@ -20,20 +20,9 @@ export class ReportLivePreviewField extends Component {
         this.oldUrls = [];
         this.pdfFilename = "Report.pdf";
         useEffect(() => {
-            const track = (current) => {
-                const data = current.data || {};
-                for (const name of Object.keys(data)) {
-                    const value = data[name];
-                    const type = current.fields?.[name]?.type;
-                    if ((type === "one2many" || type === "many2many") && value?.records) {
-                        for (const child of value.records) track(child);
-                    }
-                }
-            };
-            this.props.record.resId;
-            track(this.props.record);
             if (this.state.enabled) this.schedule();
-        });
+        }, () => [this.props.record.resId, this.state.enabled,
+            JSON.stringify(this.props.record._getChanges())]);
         useBus(this.props.record.model.bus, "FIELD_IS_DIRTY", ({ detail }) => {
             if (detail && this.state.enabled) this.schedule();
         });
@@ -45,7 +34,7 @@ export class ReportLivePreviewField extends Component {
         });
     }
     async viewerLoaded() {
-        const app = this.viewer()?.contentWindow?.PDFViewerApplication;
+        const app = this.viewer.el?.contentWindow?.PDFViewerApplication;
         if (app) {
             await app.initializedPromise;
             if (this.destroyed) return;
@@ -93,7 +82,8 @@ export class ReportLivePreviewField extends Component {
         this.state.error = "";
         this.state.status = "Rendering PDF with your current settings…";
         try {
-            const changes = await record.getChanges();
+            await record.model._askChanges();
+            const changes = record._getChanges();
             if (this.destroyed || requestId !== this.requestId) return;
             const result = await this.orm.call("report.builder", "preview_unsaved", [[record.resId], changes], { context: record.context });
             if (this.destroyed || requestId !== this.requestId) return;
@@ -101,7 +91,7 @@ export class ReportLivePreviewField extends Component {
                 this.pdfFilename = result.filename || "Report.pdf";
                 const binary = atob(result.pdf);
                 const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-                const viewerApp = this.viewer()?.contentWindow?.PDFViewerApplication;
+                const viewerApp = this.viewer.el?.contentWindow?.PDFViewerApplication;
                 if (viewerApp && this.state.viewerUrl) {
                     await viewerApp.initializedPromise;
                     if (this.destroyed || requestId !== this.requestId) return;

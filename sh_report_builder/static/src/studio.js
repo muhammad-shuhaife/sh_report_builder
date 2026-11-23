@@ -1,18 +1,18 @@
 /** @odoo-module **/
-import { Component, onWillStart, onWillUpdateProps, onWillUnmount, useEffect, proxy, useProps } from "@odoo/owl";
-import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
+import { Component, onWillStart, onWillUpdateProps, onWillUnmount, useEffect, useState } from "@odoo/owl";
+import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
 export class ReportStudio extends Component {
     static displayName = "Report Studio";
     static template = "sh_report_builder.Studio";
-    props = useProps(standardActionServiceProps);
+    static props = { ...standardActionServiceProps };
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
         this.notification = useService("notification");
-        this.state = proxy({ screen: "reports", designs: [], lines: [], textures: [], body: "none", opacity: 18, previewHtml: "", previewError: "", previewBusy: false, reports: [], page: "classic", line: "plain", busy: false });
+        this.state = useState({ screen: "reports", designs: [], lines: [], textures: [], body: "none", opacity: 18, previewHtml: "", previewError: "", previewBusy: false, reports: [], page: "classic", line: "plain", busy: false });
         onWillStart(async () => {
             const data = await this.orm.call("report.builder", "studio_data", []);
             Object.assign(this.state, data);
@@ -38,7 +38,7 @@ export class ReportStudio extends Component {
                     if (!this.destroyed && request === this.previewRequest) this.state.previewBusy = false;
                 }
             }, 200);
-        });
+        }, () => [this.state.screen, this.state.page, this.state.line, this.state.body, this.state.opacity]);
         onWillUnmount(() => { this.destroyed = true; this.previewRequest++; clearTimeout(this.previewTimer); });
         onWillUpdateProps((props) => this.applyNavigation(props.action));
     }

@@ -1,3 +1,4 @@
+import base64
 from io import BytesIO
 from PIL import Image, ImageEnhance, UnidentifiedImageError
 import re
@@ -305,7 +306,7 @@ class ReportBuilder(models.Model):
         # Apply alpha to the image itself: page content remains fully opaque,
         # including in the PDF renderer and across page breaks.
         try:
-            with Image.open(BytesIO(bytes(self.background_image))) as source:
+            with Image.open(BytesIO(base64.b64decode(self.background_image))) as source:
                 image = source.convert('RGBA')
                 alpha = image.getchannel('A').point(lambda value: round(value * opacity / 100))
                 if saturation != 100:
@@ -315,7 +316,7 @@ class ReportBuilder(models.Model):
                 image.save(output, format='PNG')
         except (UnidentifiedImageError, OSError, ValueError) as exc:
             raise UserError(_("Upload a PNG or JPEG background to adjust its opacity and saturation.")) from exc
-        return image_data_uri(output.getvalue())
+        return image_data_uri(base64.b64encode(output.getvalue()))
 
     def _build_css(self):
         self.ensure_one()
@@ -370,7 +371,7 @@ class ReportBuilder(models.Model):
             data = self['%s_image' % zone]
             if not data:
                 return ''
-            # Odoo 20 binary fields return BinaryValue objects, not base64 text.
+            # Binary fields contain base64-encoded image data.
             content = '<img src=%s style="width:100%%;height:auto;display:block;margin:0;"/>' % quoteattr(
                 image_data_uri(data))
         else:
@@ -577,13 +578,13 @@ class ReportBuilder(models.Model):
 
             o2m = Fields.search([('model', '=', model), ('ttype', '=', 'one2many')])
             preferred = ['order_line', 'invoice_line_ids', 'move_ids_without_package',
-                         'move_line_ids', 'line_ids']
+                         'move_ids', 'move_line_ids', 'line_ids']
             table_field = next((f for n in preferred for f in o2m if f.name == n), o2m[:1])
             if model == 'res.partner':
                 table_field = False
             if table_field:
                 cols = pick(table_field.relation,
-                            ['name', 'product_id', 'product_uom_qty', 'quantity',
+                            ['name', 'product_id', 'product_uom_qty', 'product_qty', 'quantity',
                              'price_unit', 'price_subtotal'], limit=5)
                 if not cols:
                     cols = pick(table_field.relation, ['display_name'])

@@ -1,3 +1,4 @@
+import base64
 from io import BytesIO
 from xml.sax.saxutils import quoteattr
 
@@ -143,7 +144,7 @@ CSS</style></head><body><div class="paper"><header>HEADER
         image.putalpha(alpha)
         output = BytesIO()
         image.save(output, format='PNG')
-        return image_data_uri(output.getvalue())
+        return image_data_uri(base64.b64encode(output.getvalue()))
 
     def _zone_xml(self, zone):
         xml = super()._zone_xml(zone)

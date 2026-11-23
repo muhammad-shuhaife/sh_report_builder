@@ -28,9 +28,7 @@ export class ReportBuilderListController extends ListController {
 }
 registry.category("views").add("sh_report_builder_form", {
     ...formView, Controller: ReportBuilderFormController,
-    buttonTemplate: "sh_report_builder.FormNavigation",
 });
 registry.category("views").add("sh_report_builder_list", {
     ...listView, Controller: ReportBuilderListController,
-    buttonTemplate: "sh_report_builder.ListNavigation",
 });

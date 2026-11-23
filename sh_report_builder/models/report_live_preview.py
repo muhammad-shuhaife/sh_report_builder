@@ -53,9 +53,12 @@ class ReportLivePreview(models.Model):
             'doc_ids': sample.ids, 'doc_model': self.model_name, 'docs': sample,
             'report_type': 'pdf', 'is_preview': False, 'debug': False,
         }).decode()
-        engine = renderer._get_pdf_engine(report)
-        pdf, _ids = renderer._run_pdf_engine(
-            engine, html, report_ref=report, landscape=self.env.context.get('landscape'))
+        bodies, _ids, header, footer, paper_args = renderer._prepare_html(
+            html, report_model=self.model_name)
+        pdf = renderer._run_wkhtmltopdf(
+            bodies, report_ref=report, header=header, footer=footer,
+            landscape=self.env.context.get('landscape'),
+            specific_paperformat_args=paper_args)
         if not pdf.startswith(b'%PDF'):
             raise UserError(_('The report renderer did not return a PDF. Check the PDF engine settings.'))
         return base64.b64encode(self._finish_pdf(pdf)).decode()
